@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI LingoCoach</title>
+    <!-- Dependencies -->
+    <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;900&display=swap');
+        body { font-family: 'Nunito', sans-serif; background-color: #fff; }
+        .duo-card { border-bottom: 4px solid #e5e5e5; }
+        .duo-card:active { transform: translateY(2px); border-bottom-width: 0px; }
+        .btn-primary { background-color: #58cc02; border-bottom: 4px solid #46a302; color: white; }
+        .btn-secondary { background-color: #1cb0f6; border-bottom: 4px solid #1899d6; color: white; }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState } = React;
+
+        const missions = [
+            { id: 1, title: "Personal Coach", icon: "fa-rocket", color: "bg-green-500", prompt: "Please act as my [Target Language] personal coach..." },
+            { id: 2, title: "Stop Translating", icon: "fa-brain", color: "bg-blue-500", prompt: "I want to start thinking in [Target Language]..." },
+            { id: 3, title: "Real Dialogue", icon: "fa-comments", color: "bg-orange-500", prompt: "Roleplay as a native speaker..." },
+            { id: 4, title: "Natural Phrasing", icon: "fa-magic", color: "bg-purple-500", prompt: "Help me rewrite these sentences naturally..." },
+            { id: 5, title: "High-Freq Vocab", icon: "fa-bolt", color: "bg-yellow-500", prompt: "Teach me the most practical words..." }
+        ];
+
+        function App() {
+            const [selectedMission, setSelectedMission] = useState(null);
+            const [copied, setCopied] = useState(false);
+
+            const handleCopy = (text) => {
+                navigator.clipboard.writeText(text);
+                setCopied(true);
+                setTimeout(() => setCopied(false), 2000);
+            };
+
+            return (
+                <div className="max-w-md mx-auto min-h-screen flex flex-col">
+                    {/* Progress Header */}
+                    <div className="p-4 flex items-center gap-4 sticky top-0 bg-white z-10 border-b-2 border-gray-100">
+                        <i className="fas fa-times text-gray-400 text-xl cursor-pointer"></i>
+                        <div className="flex-1 bg-gray-200 h-4 rounded-full overflow-hidden">
+                            <div className="bg-green-500 h-full w-2/3 rounded-full"></div>
+                        </div>
+                        <div className="flex items-center gap-1 text-orange-500 font-black">
+                            <i className="fas fa-fire"></i> 12
+                        </div>
+                    </div>
+
+                    <main className="p-6 flex-1 animate__animated animate__fadeIn">
+                        {!selectedMission ? (
+                            <>
+                                <h1 className="text-2xl font-black text-gray-800 mb-2">Choose your goal</h1>
+                                <p className="text-gray-500 mb-8 font-bold">What would you like to master today?</p>
+                                
+                                <div className="space-y-4">
+                                    {missions.map(m => (
+                                        <div 
+                                            key={m.id}
+                                            onClick={() => setSelectedMission(m)}
+                                            className="duo-card border-2 border-gray-200 rounded-2xl p-4 flex items-center gap-4 cursor-pointer hover:bg-gray-50 transition-all"
+                                        >
+                                            <div className={`${m.color} w-14 h-14 rounded-xl flex items-center justify-center text-white text-2xl shadow-lg`}>
+                                                <i className={`fas ${m.icon}`}></i>
+                                            </div>
+                                            <div className="flex-1">
+                                                <h3 className="font-black text-gray-700 text-lg">{m.title}</h3>
+                                                <p className="text-xs text-gray-400 uppercase font-black">Ready to Start</p>
+                                            </div>
+                                        </div>
+                                    ))}
+                                </div>
+                            </>
+                        ) : (
+                            <div className="animate__animated animate__slideInRight">
+                                <button onClick={() => setSelectedMission(null)} className="text-blue-400 font-black mb-4 uppercase tracking-tighter text-sm">
+                                    <i className="fas fa-chevron-left mr-2"></i> Back to missions
+                                </button>
+                                <div className={`${selectedMission.color} w-20 h-20 rounded-2xl flex items-center justify-center text-white text-4xl mb-6 shadow-xl mx-auto`}>
+                                    <i className={`fas ${selectedMission.icon}`}></i>
+                                </div>
+                                <h2 className="text-2xl font-black text-gray-800 text-center mb-6">{selectedMission.title}</h2>
+                                
+                                <div className="bg-gray-100 p-4 rounded-2xl border-2 border-dashed border-gray-300 mb-8">
+                                    <p className="text-gray-600 italic text-sm">"Paste this prompt into your AI to begin your session..."</p>
+                                </div>
+
+                                <button 
+                                    onClick={() => handleCopy(selectedMission.prompt)}
+                                    className={`w-full py-4 rounded-2xl font-black text-lg transition-all ${copied ? 'bg-gray-400 border-gray-500' : 'btn-primary'} duo-card`}
+                                >
+                                    {copied ? 'COPIED TO CLIPBOARD!' : 'COPY PROMPT'}
+                                </button>
+                            </div>
+                        )}
+                    </main>
+
+                    {/* Footer Nav */}
+                    <footer className="bg-white border-t-2 border-gray-200 p-4 flex justify-around">
+                        <div className="text-blue-500 flex flex-col items-center"><i className="fas fa-home text-2xl"></i></div>
+                        <div className="text-gray-300 flex flex-col items-center"><i className="fas fa-medal text-2xl"></i></div>
+                        <div className="text-gray-300 flex flex-col items-center"><i className="fas fa-user text-2xl"></i></div>
+                    </footer>
+                </div>
+            );
+        }
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
